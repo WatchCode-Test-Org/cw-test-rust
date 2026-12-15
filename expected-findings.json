@@ -1,0 +1,603 @@
+{
+ "schema": "codewatch.expected-findings/v1",
+ "language": "Rust",
+ "upstream": null,
+ "how_to_read": "findings: planted flaws CodeWatch should report. detected_today: whether CI kit 0.7.0 reported it on 2026-12-15 (secrets with full Git history). must_not_report: safe code; a finding there is a false positive. totals_today: every result in the repo, including upstream code that is not listed here.",
+ "totals_today": {
+  "sast": 10,
+  "sca": 5,
+  "cbom": 17,
+  "iac": 60,
+  "secrets": 11
+ },
+ "findings": [
+  {
+   "id": "cbom-01",
+   "type": "cbom",
+   "file": "src/crypto_use.rs",
+   "line": 12,
+   "title": "AES-256-GCM",
+   "asset": "AES-256-GCM",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-02",
+   "type": "cbom",
+   "file": "src/crypto_use.rs",
+   "line": 15,
+   "title": "3DES-ECB",
+   "asset": "3DES-ECB",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-03",
+   "type": "cbom",
+   "file": "src/crypto_use.rs",
+   "line": 20,
+   "title": "MD5",
+   "asset": "MD5",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-04",
+   "type": "cbom",
+   "file": "src/crypto_use.rs",
+   "line": 21,
+   "title": "SHA-1",
+   "asset": "SHA-1",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-05",
+   "type": "cbom",
+   "file": "src/crypto_use.rs",
+   "line": 22,
+   "title": "SHA-256",
+   "asset": "SHA-256",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-06",
+   "type": "cbom",
+   "file": "src/crypto_use.rs",
+   "line": 24,
+   "title": "HMAC-SHA-256",
+   "asset": "HMAC-SHA-256",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-07",
+   "type": "cbom",
+   "file": "src/crypto_use.rs",
+   "line": 28,
+   "title": "RSA-1024",
+   "asset": "RSA-1024",
+   "detected_today": true
+  },
+  {
+   "id": "sast-01",
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 13,
+   "title": "SQL injection",
+   "cwe": "CWE-89",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SAST-RUST-001"
+   ]
+  },
+  {
+   "id": "sast-02",
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 21,
+   "title": "OS command injection",
+   "cwe": "CWE-78",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SAST-RUST-002"
+   ]
+  },
+  {
+   "id": "sast-03",
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 26,
+   "title": "Path traversal",
+   "cwe": "CWE-22",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SAST-RUST-003"
+   ]
+  },
+  {
+   "id": "sast-04",
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 30,
+   "title": "Out-of-bounds read in unsafe code",
+   "cwe": "CWE-125",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SAST-RUST-004"
+   ]
+  },
+  {
+   "id": "sast-05",
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 34,
+   "title": "Unsafe type conversion",
+   "cwe": "CWE-704",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SAST-RUST-005"
+   ]
+  },
+  {
+   "id": "sast-06",
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 38,
+   "title": "Reflected XSS",
+   "cwe": "CWE-79",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SAST-RUST-006"
+   ]
+  },
+  {
+   "id": "sast-07",
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 42,
+   "title": "Predictable token from the clock",
+   "cwe": "CWE-330",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SAST-RUST-007"
+   ]
+  },
+  {
+   "id": "cbom-08",
+   "type": "cbom",
+   "file": "qa-fixtures/crypto/certs/server.crt",
+   "line": null,
+   "title": "RSA-2048 certificate",
+   "asset": "RSA-2048 certificate",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-09",
+   "type": "cbom",
+   "file": "qa-fixtures/crypto/certs/weak.crt",
+   "line": null,
+   "title": "RSA-1024 certificate signed with SHA-1",
+   "asset": "RSA-1024 certificate signed with SHA-1",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-10",
+   "type": "cbom",
+   "file": "qa-fixtures/crypto/certs/server.key",
+   "line": null,
+   "title": "RSA-2048 private key",
+   "asset": "RSA-2048 private key",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-11",
+   "type": "cbom",
+   "file": "qa-fixtures/crypto/certs/weak.key",
+   "line": null,
+   "title": "RSA-1024 private key",
+   "asset": "RSA-1024 private key",
+   "detected_today": true
+  },
+  {
+   "id": "cbom-12",
+   "type": "cbom",
+   "file": "qa-fixtures/crypto/certs/ec.key",
+   "line": null,
+   "title": "EC-P-256 private key",
+   "asset": "EC-P-256 private key",
+   "detected_today": true
+  },
+  {
+   "id": "sca-01",
+   "type": "sca",
+   "file": "Cargo.lock",
+   "line": null,
+   "title": "libsqlite3-sys 0.20.1",
+   "package": "libsqlite3-sys",
+   "version": "0.20.1",
+   "vulnerability": "CVE-2022-35737",
+   "detected_today": true
+  },
+  {
+   "id": "sca-02",
+   "type": "sca",
+   "file": "Cargo.lock",
+   "line": null,
+   "title": "time 0.1.43",
+   "package": "time",
+   "version": "0.1.43",
+   "vulnerability": "CVE-2020-26235",
+   "detected_today": true
+  },
+  {
+   "id": "sca-03",
+   "type": "sca",
+   "file": "Cargo.lock",
+   "line": null,
+   "title": "regex 1.5.4",
+   "package": "regex",
+   "version": "1.5.4",
+   "vulnerability": "CVE-2022-24713",
+   "detected_today": true
+  },
+  {
+   "id": "sca-04",
+   "type": "sca",
+   "file": "Cargo.lock",
+   "line": null,
+   "title": "smallvec 0.6.13",
+   "package": "smallvec",
+   "version": "0.6.13",
+   "vulnerability": "CVE-2021-25900",
+   "detected_today": true
+  },
+  {
+   "id": "sca-05",
+   "type": "sca",
+   "file": "Cargo.lock",
+   "line": null,
+   "title": "rsa 0.9",
+   "package": "rsa",
+   "version": "0.9",
+   "vulnerability": "CVE-2023-49092",
+   "detected_today": true
+  },
+  {
+   "id": "iac-01",
+   "type": "iac",
+   "file": "qa-fixtures/iac/main.tf",
+   "line": 2,
+   "title": "SSH open to the internet",
+   "rule": "CW-IAC-AWS-24",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-AWS-24"
+   ]
+  },
+  {
+   "id": "iac-02",
+   "type": "iac",
+   "file": "qa-fixtures/iac/main.tf",
+   "line": 12,
+   "title": "Public S3 bucket",
+   "rule": "CW-IAC-AWS-20",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-AWS-20"
+   ]
+  },
+  {
+   "id": "iac-03",
+   "type": "iac",
+   "file": "qa-fixtures/iac/main.tf",
+   "line": 21,
+   "title": "Publicly accessible database",
+   "rule": "CW-IAC-AWS-17",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-AWS-17"
+   ]
+  },
+  {
+   "id": "iac-04",
+   "type": "iac",
+   "file": "qa-fixtures/iac/main.tf",
+   "line": 21,
+   "title": "Unencrypted database",
+   "rule": "CW-IAC-AWS-16",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-AWS-16"
+   ]
+  },
+  {
+   "id": "iac-05",
+   "type": "iac",
+   "file": "qa-fixtures/iac/main.tf",
+   "line": 29,
+   "title": "Unencrypted volume",
+   "rule": "CW-IAC-AWS-3",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-AWS-3"
+   ]
+  },
+  {
+   "id": "iac-06",
+   "type": "iac",
+   "file": "qa-fixtures/iac/main.tf",
+   "line": 35,
+   "title": "IAM policy allows everything",
+   "rule": "CW-IAC-AWS-62",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-AWS-62"
+   ]
+  },
+  {
+   "id": "iac-07",
+   "type": "iac",
+   "file": "qa-fixtures/iac/deployment.yaml",
+   "line": 2,
+   "title": "Privileged container",
+   "rule": "CW-IAC-K8S-16",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-K8S-16"
+   ]
+  },
+  {
+   "id": "iac-08",
+   "type": "iac",
+   "file": "qa-fixtures/iac/deployment.yaml",
+   "line": 2,
+   "title": "Shares the host PID namespace",
+   "rule": "CW-IAC-K8S-17",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-K8S-17"
+   ]
+  },
+  {
+   "id": "iac-09",
+   "type": "iac",
+   "file": "qa-fixtures/iac/deployment.yaml",
+   "line": 2,
+   "title": "Shares the host network",
+   "rule": "CW-IAC-K8S-19",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-K8S-19"
+   ]
+  },
+  {
+   "id": "iac-10",
+   "type": "iac",
+   "file": "qa-fixtures/iac/deployment.yaml",
+   "line": 2,
+   "title": "Privilege escalation allowed",
+   "rule": "CW-IAC-K8S-20",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-K8S-20"
+   ]
+  },
+  {
+   "id": "iac-11",
+   "type": "iac",
+   "file": "qa-fixtures/iac/deployment.yaml",
+   "line": 2,
+   "title": "Container runs as root",
+   "rule": "CW-IAC-K8S-23",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-K8S-23"
+   ]
+  },
+  {
+   "id": "iac-12",
+   "type": "iac",
+   "file": "qa-fixtures/iac/deployment.yaml",
+   "line": 2,
+   "title": "Image uses the latest tag",
+   "rule": "CW-IAC-K8S-14",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-K8S-14"
+   ]
+  },
+  {
+   "id": "iac-13",
+   "type": "iac",
+   "file": "qa-fixtures/iac/Dockerfile",
+   "line": 2,
+   "title": "Base image uses the latest tag",
+   "rule": "CW-IAC-DOCKER-7",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-DOCKER-7"
+   ]
+  },
+  {
+   "id": "iac-14",
+   "type": "iac",
+   "file": "qa-fixtures/iac/Dockerfile",
+   "line": 3,
+   "title": "ADD instead of COPY",
+   "rule": "CW-IAC-DOCKER-4",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-DOCKER-4"
+   ]
+  },
+  {
+   "id": "iac-15",
+   "type": "iac",
+   "file": "qa-fixtures/iac/Dockerfile",
+   "line": 4,
+   "title": "SSH port exposed",
+   "rule": "CW-IAC-DOCKER-1",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-DOCKER-1"
+   ]
+  },
+  {
+   "id": "iac-16",
+   "type": "iac",
+   "file": "qa-fixtures/iac/Dockerfile",
+   "line": 1,
+   "title": "Image runs as root",
+   "rule": "CW-IAC-DOCKER-3",
+   "detected_today": true,
+   "rules_today": [
+    "CW-IAC-DOCKER-3"
+   ]
+  },
+  {
+   "id": "secrets-01",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/app.env",
+   "line": 2,
+   "title": "AWS access key ID",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-AWS-ACCESS-TOKEN"
+   ]
+  },
+  {
+   "id": "secrets-02",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/app.env",
+   "line": 3,
+   "title": "AWS secret access key",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-GENERIC-API-KEY"
+   ]
+  },
+  {
+   "id": "secrets-03",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/app.env",
+   "line": 4,
+   "title": "GitHub token",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-GITHUB-PAT"
+   ]
+  },
+  {
+   "id": "secrets-04",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/app.env",
+   "line": 5,
+   "title": "Stripe key",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-STRIPE-ACCESS-TOKEN"
+   ]
+  },
+  {
+   "id": "secrets-05",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/settings.yaml",
+   "line": 2,
+   "title": "Slack webhook",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-SLACK-WEBHOOK-URL"
+   ]
+  },
+  {
+   "id": "secrets-06",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/settings.yaml",
+   "line": 3,
+   "title": "Generic API key",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-GENERIC-API-KEY"
+   ]
+  },
+  {
+   "id": "secrets-07",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/settings.yaml",
+   "line": 4,
+   "title": "Database password in a connection URL",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-DATABASE-URL-PASSWORD"
+   ]
+  },
+  {
+   "id": "secrets-08",
+   "type": "secrets",
+   "file": "qa-fixtures/crypto/certs/server.key",
+   "line": 1,
+   "title": "Private key file",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-PRIVATE-KEY"
+   ]
+  },
+  {
+   "id": "secrets-09",
+   "type": "secrets",
+   "file": "qa-fixtures/crypto/certs/weak.key",
+   "line": 1,
+   "title": "Private key file",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-PRIVATE-KEY"
+   ]
+  },
+  {
+   "id": "secrets-10",
+   "type": "secrets",
+   "file": "qa-fixtures/crypto/certs/ec.key",
+   "line": 1,
+   "title": "Private key file",
+   "where": "tree",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-PRIVATE-KEY"
+   ]
+  },
+  {
+   "id": "secrets-11",
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/old-deploy.env",
+   "line": 1,
+   "title": "GitLab token, deleted but still in Git history",
+   "where": "history",
+   "detected_today": true,
+   "rules_today": [
+    "CW-SECRET-GITLAB-PAT"
+   ]
+  }
+ ],
+ "must_not_report": [
+  {
+   "type": "sast",
+   "file": "src/main.rs",
+   "line": 17,
+   "cwe": "CWE-89",
+   "title": "Parameterized query",
+   "reported_today": false
+  },
+  {
+   "type": "secrets",
+   "file": "qa-fixtures/secrets/app.env",
+   "line": 6,
+   "title": "Placeholder, not a secret",
+   "reported_today": false
+  }
+ ]
+}
