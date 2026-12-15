@@ -1,12 +1,13 @@
 # Planted findings: cw-test-rust
 
-51 findings were put in this repo on purpose. CodeWatch should report every one of them. Same data for scripts: `expected-findings.json`.
+65 findings were put in this repo on purpose. CodeWatch should report every one of them. Same data for scripts: `expected-findings.json`.
 
 | Type | Planted |
 |---|---|
 | SAST | 7 |
 | SCA | 5 |
 | CBOM | 12 |
+| AI-BOM | 14 |
 | IaC | 16 |
 | Secrets | 11 |
 
@@ -48,6 +49,25 @@
 | cbom-10 | RSA-2048 private key | `qa-fixtures/crypto/certs/server.key` |
 | cbom-11 | RSA-1024 private key | `qa-fixtures/crypto/certs/weak.key` |
 | cbom-12 | EC-P-256 private key | `qa-fixtures/crypto/certs/ec.key` |
+
+## AI-BOM: AI in use
+
+| # | Kind | Asset | Location |
+|---|---|---|---|
+| aibom-01 | Model | gpt-4o-mini | `qa-fixtures/ai/ai_use.rs:13` |
+| aibom-02 | Model | text-embedding-3-small | `qa-fixtures/ai/ai_use.rs:15` |
+| aibom-03 | Model | llama3.1:8b | `qa-fixtures/ai/ai_use.rs:21` |
+| aibom-04 | Model | sentence-transformers/all-MiniLM-L6-v2 | `qa-fixtures/ai/ai_use.rs:26` |
+| aibom-05 | Model | claude-sonnet-4-5 | `qa-fixtures/ai/ai_use.rs:30` |
+| aibom-06 | Model | tiny-qa.gguf | `qa-fixtures/ai/models/tiny-qa.gguf` |
+| aibom-07 | AI service | OpenAI API | `qa-fixtures/ai/ai_use.rs:2` |
+| aibom-08 | AI service | Ollama | `qa-fixtures/ai/ai_use.rs:5` |
+| aibom-09 | AI service | Anthropic API | `qa-fixtures/ai/ai_use.rs:31` |
+| aibom-10 | Library | async-openai 0.30.1 | `qa-fixtures/ai/ai_use.rs:2` |
+| aibom-11 | Library | hf-hub 0.4.3 | `qa-fixtures/ai/ai_use.rs:4` |
+| aibom-12 | Library | ollama-rs 0.3.2 | `qa-fixtures/ai/ai_use.rs:5` |
+| aibom-13 | MCP server | @modelcontextprotocol/server-github | `qa-fixtures/ai/.mcp.json:3` |
+| aibom-14 | MCP server | docs | `qa-fixtures/ai/.mcp.json:8` |
 
 ## IaC: misconfigurations
 
@@ -92,6 +112,8 @@ Safe code next to the flaws. A finding here is a false positive.
 
 - `src/main.rs:17`: Parameterized query (not CWE-89)
 - `qa-fixtures/secrets/app.env:6`: Placeholder, not a secret
+- `qa-fixtures/ai/ai_use.rs:8`: Model name in a comment (not AI)
+- `qa-fixtures/ai/ai_use.rs:9`: A printer model, not an AI model (not AI)
 
 ## What else a scan shows
 

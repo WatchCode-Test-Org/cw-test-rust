@@ -2,11 +2,12 @@
  "schema": "codewatch.expected-findings/v1",
  "language": "Rust",
  "upstream": null,
- "how_to_read": "findings: planted flaws CodeWatch should report. detected_today: whether CI kit 0.7.0 reported it on 2026-12-15 (secrets with full Git history). must_not_report: safe code; a finding there is a false positive. totals_today: every result in the repo, including upstream code that is not listed here.",
+ "how_to_read": "findings: planted flaws CodeWatch should report. detected_today: whether CI kit 0.8.0 reported it on 2026-12-15 (secrets with full Git history). must_not_report: safe code; a finding there is a false positive. totals_today: every result in the repo, including upstream code that is not listed here.",
  "totals_today": {
   "sast": 10,
   "sca": 5,
   "cbom": 17,
+  "aibom": 14,
   "iac": 60,
   "secrets": 11
  },
@@ -201,6 +202,146 @@
    "line": null,
    "title": "EC-P-256 private key",
    "asset": "EC-P-256 private key",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-01",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 13,
+   "title": "gpt-4o-mini",
+   "kind": "Model",
+   "asset": "gpt-4o-mini",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-02",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 15,
+   "title": "text-embedding-3-small",
+   "kind": "Model",
+   "asset": "text-embedding-3-small",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-03",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 21,
+   "title": "llama3.1:8b",
+   "kind": "Model",
+   "asset": "llama3.1:8b",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-04",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 26,
+   "title": "sentence-transformers/all-MiniLM-L6-v2",
+   "kind": "Model",
+   "asset": "sentence-transformers/all-MiniLM-L6-v2",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-05",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 30,
+   "title": "claude-sonnet-4-5",
+   "kind": "Model",
+   "asset": "claude-sonnet-4-5",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-06",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/models/tiny-qa.gguf",
+   "line": null,
+   "title": "tiny-qa.gguf",
+   "kind": "Model",
+   "asset": "tiny-qa.gguf",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-07",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 2,
+   "title": "OpenAI API",
+   "kind": "AI service",
+   "asset": "OpenAI API",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-08",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 5,
+   "title": "Ollama",
+   "kind": "AI service",
+   "asset": "Ollama",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-09",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 31,
+   "title": "Anthropic API",
+   "kind": "AI service",
+   "asset": "Anthropic API",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-10",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 2,
+   "title": "async-openai 0.30.1",
+   "kind": "Library",
+   "asset": "async-openai 0.30.1",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-11",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 4,
+   "title": "hf-hub 0.4.3",
+   "kind": "Library",
+   "asset": "hf-hub 0.4.3",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-12",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 5,
+   "title": "ollama-rs 0.3.2",
+   "kind": "Library",
+   "asset": "ollama-rs 0.3.2",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-13",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/.mcp.json",
+   "line": 3,
+   "title": "@modelcontextprotocol/server-github",
+   "kind": "MCP server",
+   "asset": "@modelcontextprotocol/server-github",
+   "detected_today": true
+  },
+  {
+   "id": "aibom-14",
+   "type": "aibom",
+   "file": "qa-fixtures/ai/.mcp.json",
+   "line": 8,
+   "title": "docs",
+   "kind": "MCP server",
+   "asset": "docs",
    "detected_today": true
   },
   {
@@ -597,6 +738,20 @@
    "file": "qa-fixtures/secrets/app.env",
    "line": 6,
    "title": "Placeholder, not a secret",
+   "reported_today": false
+  },
+  {
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 8,
+   "title": "Model name in a comment",
+   "reported_today": false
+  },
+  {
+   "type": "aibom",
+   "file": "qa-fixtures/ai/ai_use.rs",
+   "line": 9,
+   "title": "A printer model, not an AI model",
    "reported_today": false
   }
  ]
