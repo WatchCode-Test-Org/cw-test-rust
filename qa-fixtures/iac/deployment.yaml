@@ -1,0 +1,22 @@
+# Deliberately misconfigured. Never apply.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qa-fixture
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: qa-fixture }
+  template:
+    metadata:
+      labels: { app: qa-fixture }
+    spec:
+      hostNetwork: true
+      hostPID: true
+      containers:
+        - name: app
+          image: nginx:latest
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+            runAsUser: 0
