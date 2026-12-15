@@ -1,0 +1,242 @@
+# codewatch-managed: v1
+# Installed and kept up to date by the CodeWatch server. Local edits are replaced.
+# The triggers below come from the Project's Policy (pull requests into protected branches,
+# pushes to protected branches; the server starts scheduled scans). They run the CodeWatch scans
+# the server's scan plan asks for (SBOM, CBOM, SAST, IaC, Secrets), send the results to the server,
+# and finish with the CodeWatch Quality Gate. SCA runs on the CodeWatch server against
+# the uploaded SBOM: no code leaves the runner for it. Needs the repo variable CW_SERVER and the
+# repo secret CW_TOKEN (the server sets both); without them nothing is scanned.
+# CW_FAIL_CLOSED (fail when the server can't be reached) and the gate's wait come from the Policy too.
+name: CodeWatch scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codewatch-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CW_SERVER: ${{ vars.CW_SERVER }}
+  CW_TOKEN: ${{ secrets.CW_TOKEN }}
+  CW_FAIL_CLOSED: 'false'
+  CW_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+  CW_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+  CW_REF: ${{ github.head_ref || github.ref_name }}
+  CW_EVENT: ${{ github.event_name }}
+  CW_PR_NUMBER: ${{ github.event.pull_request.number }}
+  CW_BASE_REF: ${{ github.base_ref }}
+  CW_JOBS: SBOM,CBOM,SAST,IaC,Secrets   # the scans this file has a job for
+  # commits this change adds (secrets history check): PR base..head, or push before..after
+  CW_HISTORY_RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || (github.event.before && format('{0}..{1}', github.event.before, github.sha)) || '' }}
+
+jobs:
+  plan:
+    name: CodeWatch plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.plan.outputs.run || 'false' }}
+      session_id: ${{ steps.plan.outputs.session_id }}
+      types: ${{ steps.plan.outputs.types || '[]' }}
+      excludes: ${{ steps.plan.outputs.excludes || '[]' }}
+      secrets_history: ${{ steps.plan.outputs.secrets_history || 'changes' }}
+      secrets_salt: ${{ steps.plan.outputs.secrets_salt }}
+      sast_analyzers: ${{ steps.plan.outputs.sast_analyzers }}
+      kit_digest: ${{ steps.kit.outputs.digest }}
+    steps:
+      - name: Get CodeWatch kit
+        id: kit
+        run: |
+          if [[ -z "${CW_SERVER:-}" || -z "${CW_TOKEN:-}" ]]; then
+            echo "::warning title=CodeWatch::CW_SERVER variable or CW_TOKEN secret is not set, so nothing was scanned"
+            exit 0
+          fi
+          tgz="$RUNNER_TEMP/codewatch-kit.tar.gz"; dir="$RUNNER_TEMP/codewatch-kit"; mkdir -p "$dir"
+          if curl -fsSL --retry 3 --retry-all-errors --max-time 120 -H "Authorization: Bearer ${CW_TOKEN}" \
+               -o "$tgz" "${CW_SERVER%/}/api/v1/ci/kit.tar.gz" && tar -xzf "$tgz" -C "$dir" && [[ -f "$dir/plan.sh" || -f "$dir/lib.sh" ]]; then
+            echo "digest=sha256:$(sha256sum "$tgz" | cut -c1-64)" >> "$GITHUB_OUTPUT"
+            echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          elif [[ "$CW_FAIL_CLOSED" == true ]]; then
+            echo "::error title=CodeWatch::Could not download the CodeWatch kit from the server (CW_FAIL_CLOSED=true)"; exit 1
+          else
+            echo "::warning title=CodeWatch::Could not download the CodeWatch kit from the server, so nothing was scanned (fail open)"
+          fi
+      - name: Keep kit for the scan jobs
+        if: steps.kit.outputs.dir != ''
+        uses: actions/upload-artifact@v5
+        with: { name: codewatch-kit, path: "${{ runner.temp }}/codewatch-kit.tar.gz", retention-days: 1 }
+      - name: Open scan session
+        id: plan
+        if: steps.kit.outputs.dir != ''
+        env:
+          CW_KIT_DIGEST: ${{ steps.kit.outputs.digest }}
+          CW_KIT_DIR: ${{ steps.kit.outputs.dir }}
+        run: |
+          if [[ -f "$CW_KIT_DIR/plan.sh" ]]; then bash "$CW_KIT_DIR/plan.sh"
+          else { echo "run=true"; echo 'types=["SBOM","CBOM","SAST","IaC","Secrets"]'; echo "excludes=[]"; } >> "$GITHUB_OUTPUT"; fi
+
+  sbom:
+    name: CodeWatch SBOM
+    needs: plan
+    if: needs.plan.outputs.run == 'true' && (contains(needs.plan.outputs.types, '"SBOM"') || contains(needs.plan.outputs.types, '"SCA"'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CW_SESSION_ID: ${{ needs.plan.outputs.session_id }}
+      CW_KIT_DIGEST: ${{ needs.plan.outputs.kit_digest }}
+      CW_PATH_EXCLUDES: ${{ needs.plan.outputs.excludes }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", persist-credentials: false }
+      - uses: actions/download-artifact@v6
+        with: { name: codewatch-kit, path: "${{ runner.temp }}" }
+      - name: Unpack CodeWatch kit
+        run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
+      - name: Scan
+        run: bash "$CW_KIT_DIR/sbom.sh" .
+      - name: Keep results
+        uses: actions/upload-artifact@v5
+        with: { name: codewatch-sbom, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
+      - name: Send to CodeWatch
+        # also when only SCA is required: the server matches this SBOM against its vulnerability data
+        run: bash "$CW_KIT_DIR/upload.sh" sbom codewatch-results/sbom.cdx.json:cyclonedx
+
+  cbom:
+    name: CodeWatch CBOM
+    needs: plan
+    if: needs.plan.outputs.run == 'true' && contains(needs.plan.outputs.types, '"CBOM"')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CW_SESSION_ID: ${{ needs.plan.outputs.session_id }}
+      CW_KIT_DIGEST: ${{ needs.plan.outputs.kit_digest }}
+      CW_PATH_EXCLUDES: ${{ needs.plan.outputs.excludes }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", persist-credentials: false }
+      - uses: actions/download-artifact@v6
+        with: { name: codewatch-kit, path: "${{ runner.temp }}" }
+      - name: Unpack CodeWatch kit
+        run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Scan
+        run: bash "$CW_KIT_DIR/cbom.sh" .
+      - name: Keep results
+        uses: actions/upload-artifact@v5
+        with: { name: codewatch-cbom, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
+      - name: Send to CodeWatch
+        run: bash "$CW_KIT_DIR/upload.sh" cbom codewatch-results/cbom.cdx.json:cyclonedx
+
+  sast:
+    name: CodeWatch SAST
+    needs: plan
+    if: needs.plan.outputs.run == 'true' && contains(needs.plan.outputs.types, '"SAST"')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CW_SESSION_ID: ${{ needs.plan.outputs.session_id }}
+      CW_KIT_DIGEST: ${{ needs.plan.outputs.kit_digest }}
+      CW_PATH_EXCLUDES: ${{ needs.plan.outputs.excludes }}
+      CW_SAST_ANALYZERS: ${{ needs.plan.outputs.sast_analyzers }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", persist-credentials: false }
+      - uses: actions/download-artifact@v6
+        with: { name: codewatch-kit, path: "${{ runner.temp }}" }
+      - name: Unpack CodeWatch kit
+        run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Scan
+        run: bash "$CW_KIT_DIR/sast.sh" .
+      - name: Keep results
+        uses: actions/upload-artifact@v5
+        with: { name: codewatch-sast, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
+      - name: Send to CodeWatch
+        run: |
+          specs=(); for f in codewatch-results/sast-*.sarif; do [[ -f "$f" ]] && specs+=("$f:sarif"); done
+          bash "$CW_KIT_DIR/upload.sh" sast "${specs[@]}"
+
+  iac:
+    name: CodeWatch IaC
+    needs: plan
+    if: needs.plan.outputs.run == 'true' && contains(needs.plan.outputs.types, '"IaC"')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CW_SESSION_ID: ${{ needs.plan.outputs.session_id }}
+      CW_KIT_DIGEST: ${{ needs.plan.outputs.kit_digest }}
+      CW_PATH_EXCLUDES: ${{ needs.plan.outputs.excludes }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", persist-credentials: false }
+      - uses: actions/download-artifact@v6
+        with: { name: codewatch-kit, path: "${{ runner.temp }}" }
+      - name: Unpack CodeWatch kit
+        run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Scan
+        run: bash "$CW_KIT_DIR/iac.sh" .
+      - name: Keep results
+        uses: actions/upload-artifact@v5
+        with: { name: codewatch-iac, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
+      - name: Send to CodeWatch
+        run: bash "$CW_KIT_DIR/upload.sh" iac codewatch-results/iac.sarif:sarif
+
+  secrets:
+    name: CodeWatch Secrets
+    needs: plan
+    if: needs.plan.outputs.run == 'true' && contains(needs.plan.outputs.types, '"Secrets"')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CW_SESSION_ID: ${{ needs.plan.outputs.session_id }}
+      CW_KIT_DIGEST: ${{ needs.plan.outputs.kit_digest }}
+      CW_PATH_EXCLUDES: ${{ needs.plan.outputs.excludes }}
+      CW_SECRETS_HISTORY: ${{ needs.plan.outputs.secrets_history }}
+      CW_SECRETS_SALT: ${{ needs.plan.outputs.secrets_salt }}
+    steps:
+      - uses: actions/checkout@v5
+        # full history: secrets that were committed and later deleted are still exposed
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", persist-credentials: false, fetch-depth: 0 }
+      - uses: actions/download-artifact@v6
+        with: { name: codewatch-kit, path: "${{ runner.temp }}" }
+      - name: Unpack CodeWatch kit
+        run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
+      - name: Scan
+        run: bash "$CW_KIT_DIR/secrets.sh" .
+      - name: Keep results
+        uses: actions/upload-artifact@v5
+        with: { name: codewatch-secrets, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
+      - name: Send to CodeWatch
+        # also after a failed scan: without a report, upload.sh records the scan as failed (nothing is sent)
+        if: ${{ !cancelled() }}
+        run: bash "$CW_KIT_DIR/upload.sh" secrets codewatch-results/secrets.sarif:sarif
+
+  gate:
+    name: CodeWatch Quality Gate
+    needs: [plan, sbom, cbom, sast, iac, secrets]
+    if: always() && needs.plan.outputs.session_id != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 35   # the Policy's scan timeout plus 5 minutes
+    env:
+      CW_SESSION_ID: ${{ needs.plan.outputs.session_id }}
+      CW_GATE_WAIT: '1800'
+    steps:
+      - uses: actions/download-artifact@v6
+        with: { name: codewatch-kit, path: "${{ runner.temp }}" }
+      - name: Unpack CodeWatch kit
+        run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
+      - name: Quality gate
+        run: bash "$CW_KIT_DIR/gate.sh"
