@@ -2,7 +2,7 @@
 # Installed and kept up to date by the CodeWatch server. Local edits are replaced.
 # The triggers below come from the Project's Policy (pull requests into protected branches,
 # pushes to protected branches; the server starts scheduled scans). They run the CodeWatch scans
-# the server's scan plan asks for (SBOM, CBOM, SAST, IaC, Secrets), send the results to the server,
+# the server's scan plan asks for (SBOM, CBOM, AI-BOM, SAST, IaC, Secrets), send the results to the server,
 # and finish with the CodeWatch Quality Gate. SCA runs on the CodeWatch server against
 # the uploaded SBOM: no code leaves the runner for it. Needs the repo variable CW_SERVER and the
 # repo secret CW_TOKEN (the server sets both); without them nothing is scanned.
@@ -34,7 +34,7 @@ env:
   CW_EVENT: ${{ github.event_name }}
   CW_PR_NUMBER: ${{ github.event.pull_request.number }}
   CW_BASE_REF: ${{ github.base_ref }}
-  CW_JOBS: SBOM,CBOM,SAST,IaC,Secrets   # the scans this file has a job for
+  CW_JOBS: SBOM,CBOM,AI-BOM,SAST,IaC,Secrets   # the scans this file has a job for
   # commits this change adds (secrets history check): PR base..head, or push before..after
   CW_HISTORY_RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || (github.event.before && format('{0}..{1}', github.event.before, github.sha)) || '' }}
 
@@ -82,7 +82,7 @@ jobs:
           CW_KIT_DIR: ${{ steps.kit.outputs.dir }}
         run: |
           if [[ -f "$CW_KIT_DIR/plan.sh" ]]; then bash "$CW_KIT_DIR/plan.sh"
-          else { echo "run=true"; echo 'types=["SBOM","CBOM","SAST","IaC","Secrets"]'; echo "excludes=[]"; } >> "$GITHUB_OUTPUT"; fi
+          else { echo "run=true"; echo 'types=["SBOM","CBOM","AI-BOM","SAST","IaC","Secrets"]'; echo "excludes=[]"; } >> "$GITHUB_OUTPUT"; fi
 
   sbom:
     name: CodeWatch SBOM
@@ -136,6 +136,33 @@ jobs:
         with: { name: codewatch-cbom, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
       - name: Send to CodeWatch
         run: bash "$CW_KIT_DIR/upload.sh" cbom codewatch-results/cbom.cdx.json:cyclonedx
+
+  aibom:
+    name: CodeWatch AI-BOM
+    needs: plan
+    if: needs.plan.outputs.run == 'true' && contains(needs.plan.outputs.types, '"AI-BOM"')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CW_SESSION_ID: ${{ needs.plan.outputs.session_id }}
+      CW_KIT_DIGEST: ${{ needs.plan.outputs.kit_digest }}
+      CW_PATH_EXCLUDES: ${{ needs.plan.outputs.excludes }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.pull_request.head.sha || github.sha }}", persist-credentials: false }
+      - uses: actions/download-artifact@v6
+        with: { name: codewatch-kit, path: "${{ runner.temp }}" }
+      - name: Unpack CodeWatch kit
+        run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Scan
+        run: bash "$CW_KIT_DIR/aibom.sh" .
+      - name: Keep results
+        uses: actions/upload-artifact@v5
+        with: { name: codewatch-aibom, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
+      - name: Send to CodeWatch
+        run: bash "$CW_KIT_DIR/upload.sh" aibom codewatch-results/aibom.cdx.json:cyclonedx
 
   sast:
     name: CodeWatch SAST
@@ -226,7 +253,7 @@ jobs:
 
   gate:
     name: CodeWatch Quality Gate
-    needs: [plan, sbom, cbom, sast, iac, secrets]
+    needs: [plan, sbom, cbom, aibom, sast, iac, secrets]
     if: always() && needs.plan.outputs.session_id != ''
     runs-on: ubuntu-latest
     timeout-minutes: 35   # the Policy's scan timeout plus 5 minutes
