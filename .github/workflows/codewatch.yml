@@ -103,9 +103,6 @@ jobs:
         run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
       - name: Scan
         run: bash "$CW_KIT_DIR/sbom.sh" .
-      - name: Keep results
-        uses: actions/upload-artifact@v5
-        with: { name: codewatch-sbom, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
       - name: Send to CodeWatch
         # also when only SCA is required: the server matches this SBOM against its vulnerability data
         run: bash "$CW_KIT_DIR/upload.sh" sbom codewatch-results/sbom.cdx.json:cyclonedx
@@ -131,9 +128,6 @@ jobs:
         with: { python-version: "3.12" }
       - name: Scan
         run: bash "$CW_KIT_DIR/cbom.sh" .
-      - name: Keep results
-        uses: actions/upload-artifact@v5
-        with: { name: codewatch-cbom, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
       - name: Send to CodeWatch
         run: bash "$CW_KIT_DIR/upload.sh" cbom codewatch-results/cbom.cdx.json:cyclonedx
 
@@ -158,9 +152,6 @@ jobs:
         with: { python-version: "3.12" }
       - name: Scan
         run: bash "$CW_KIT_DIR/aibom.sh" .
-      - name: Keep results
-        uses: actions/upload-artifact@v5
-        with: { name: codewatch-aibom, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
       - name: Send to CodeWatch
         run: bash "$CW_KIT_DIR/upload.sh" aibom codewatch-results/aibom.cdx.json:cyclonedx
 
@@ -186,9 +177,6 @@ jobs:
         with: { python-version: "3.12" }
       - name: Scan
         run: bash "$CW_KIT_DIR/sast.sh" .
-      - name: Keep results
-        uses: actions/upload-artifact@v5
-        with: { name: codewatch-sast, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
       - name: Send to CodeWatch
         run: |
           specs=(); for f in codewatch-results/sast-*.sarif; do [[ -f "$f" ]] && specs+=("$f:sarif"); done
@@ -215,9 +203,6 @@ jobs:
         with: { python-version: "3.12" }
       - name: Scan
         run: bash "$CW_KIT_DIR/iac.sh" .
-      - name: Keep results
-        uses: actions/upload-artifact@v5
-        with: { name: codewatch-iac, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
       - name: Send to CodeWatch
         run: bash "$CW_KIT_DIR/upload.sh" iac codewatch-results/iac.sarif:sarif
 
@@ -243,9 +228,6 @@ jobs:
         run: mkdir -p "$RUNNER_TEMP/codewatch-kit" && tar -xzf "$RUNNER_TEMP/codewatch-kit.tar.gz" -C "$RUNNER_TEMP/codewatch-kit" && echo "CW_KIT_DIR=$RUNNER_TEMP/codewatch-kit" >> "$GITHUB_ENV"
       - name: Scan
         run: bash "$CW_KIT_DIR/secrets.sh" .
-      - name: Keep results
-        uses: actions/upload-artifact@v5
-        with: { name: codewatch-secrets, path: codewatch-results/, retention-days: 30, if-no-files-found: warn }
       - name: Send to CodeWatch
         # also after a failed scan: without a report, upload.sh records the scan as failed (nothing is sent)
         if: ${{ !cancelled() }}
